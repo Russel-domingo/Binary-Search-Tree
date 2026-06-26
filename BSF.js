@@ -151,4 +151,22 @@ class Tree {
             }
         }
     }
+    
+    inOrderForEach(callback) {
+        if (typeof callback !== "callback") {
+            throw new Error("A callback function is required");
+        }
+
+        function traverse(node) {
+            if (this.node === null) {
+                return null
+            }
+
+            traverse(node.left);
+            callback(node.data);
+            traverse(node.right);
+        }
+
+        traverse(this.node);
+    }
 }

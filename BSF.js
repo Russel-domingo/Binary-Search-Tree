@@ -1,7 +1,7 @@
 // Create a node. It should have a attribute for the data it stores and its left and right children
 
 class Node {
-    constructor(data) {
+    constructor(data, left=null, right=null) {
         this.data = data;
         this.left = left;
         this.right = right;
@@ -14,21 +14,21 @@ class Tree {
     constructor(array) {
         const sortedArray = [...new Set(array)].sort((a, b) => a - b);
         
-        this.root = this.buildTree(array);
+        this.root = this.buildTree(sortedArray);
     }
 
     buildTree(array) {
 
         if (array.length === 0) {
-            return 0;
+            return null;
         }
 
-        const middle = Math.floor(array.length) / 2;
+        const middle = Math.floor(array.length / 2);
 
-        const root = new Node(sortedArray[middle]);
+        const root = new Node(array[middle]);
 
-        root.left = this.buildTree(array.splice(0, middle));
-        root.right = this.buildTree(array.splice(middle + 1));
+        root.left = this.buildTree(array.slice(0, middle));
+        root.right = this.buildTree(array.slice(middle + 1));
 
         return root;
     }
@@ -54,8 +54,10 @@ class Tree {
     }
 
     insert(value) {
+        let temp = new Node(value);
         if (this.root === null) {
-            let temp = new Node(value);
+            this.root = temp;
+            return;
         }
         
         let current = this.root;
@@ -95,12 +97,12 @@ class Tree {
             return null;
         }
 
-        if (value < node.left) {
+        if (value < node.data) {
             node.left = this.deleteNode(node.left, value);
             return node;
         }
 
-        if (value > node.right) {
+        if (value > node.data) {
             node.right = this.deleteNode(node.right, value)
             return node;
         }
@@ -117,13 +119,13 @@ class Tree {
             return node.left;
         }
 
-        let successor = this.findMin(node);
+        let successor = this.findMin(node.right);
 
         node.data = successor.data;
 
         node.right = this.deleteNode(node.right, successor.data);
         
-        return nodel
+        return node;
     }
 
     levelOrderForEach(callback) {
@@ -153,12 +155,12 @@ class Tree {
     }
     
     inOrderForEach(callback) {
-        if (typeof callback !== "callback") {
+        if (typeof callback !== "function") {
             throw new Error("A callback function is required");
         }
 
         function traverse(node) {
-            if (this.node === null) {
+            if (node === null) {
                 return null
             }
 
@@ -167,16 +169,16 @@ class Tree {
             traverse(node.right);
         }
 
-        traverse(this.node);
+        traverse(this.root);
     }
 
     preOrderForEach(callback) {
-        if (typeof callback !== "callback") {
+        if (typeof callback !== "function") {
             throw new Error("A callback function is required");
         }
 
         function traverse(node) {
-            if (this.node === null) {
+            if (node === null) {
                 return null
             }
 
@@ -184,16 +186,16 @@ class Tree {
             traverse(node.left);
             traverse(node.right);
         }
-        traverse(this.node);
+        traverse(this.root);
     }
 
     postOrderForEach(callback) {
-        if (typeof callback !== "callback") {
+        if (typeof callback !== "function") {
             throw new Error("A callback function is required");
         }
 
         function traverse(node) {
-            if (this.node === null) {
+            if (node === null) {
                 return null
             }
 
@@ -201,7 +203,7 @@ class Tree {
             traverse(node.right);
             callback(node.data);
         }
-        traverse(this.node);
+        traverse(this.root);
     }
 
     height(value) {
@@ -219,10 +221,85 @@ class Tree {
             const leftHeight = getHeight(node.left);
             const rightHeight = getHeight(node.right);
 
-            return Math.max(leftHeight, rightHeight);
+            return Math.max(leftHeight, rightHeight) + 1;
         }
         return getHeight(node);
     }
 
-    
+    find(value) {
+        let current = this.root;
+        
+        while (current !== null) {
+            if (current.data === value) {
+                return current;
+            }
+            if (value < current.data) {
+                current = current.left;
+            } else {
+                current = current.right
+            }
+        }  
+        return null
+    }
+
+    depth(value) {
+        let current = this.root;
+        let depth = 0;
+
+        while (current !== null) {
+            if (current.data === value) {
+                return depth;
+            }
+            if (value < current.data) {
+                current = current.left;
+            } else {
+                current = current.right;
+            }
+            depth++;     
+        }
+        return undefined;
+    }
+
+    isBalanced() {
+
+        function check(node) {
+
+            if (node === null) {
+                return true;
+            }
+
+            const leftHeight = getHeight(node.left);
+            const rightHeight = getHeight(node.right);
+
+            if (Math.abs(leftHeight - rightHeight) > 1) {
+                return false;
+            }
+
+            return check(node.left) && check(node.right);
+        }
+
+        function getHeight(node) {
+
+            if (node === null) {
+                return -1;
+            }
+
+            return Math.max(
+                getHeight(node.left),
+                getHeight(node.right)
+            ) + 1;
+        }
+
+        return check(this.root);
+    }
+
+    rebalance() {
+        const values = [];
+
+        this.inOrderForEach(value => values.push(value));
+
+        this.root = this.buildTree(values);
+    }
 }
+
+export default Tree;

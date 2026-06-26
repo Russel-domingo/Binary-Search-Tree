@@ -169,4 +169,38 @@ class Tree {
 
         traverse(this.node);
     }
+
+    preOrderForEach(callback) {
+        if (typeof callback !== "callback") {
+            throw new Error("A callback function is required");
+        }
+
+        function traverse(node) {
+            if (this.node === null) {
+                return null
+            }
+
+            callback(node.data);
+            traverse(node.left);
+            traverse(node.right);
+        }
+        traverse(this.node);
+    }
+
+    postOrderForEach(callback) {
+        if (typeof callback !== "callback") {
+            throw new Error("A callback function is required");
+        }
+
+        function traverse(node) {
+            if (this.node === null) {
+                return null
+            }
+
+            traverse(node.left);
+            traverse(node.right);
+            callback(node.data);
+        }
+        traverse(this.node);
+    }
 }

@@ -203,4 +203,26 @@ class Tree {
         }
         traverse(this.node);
     }
+
+    height(value) {
+        const node = this.find(value);
+
+        if (node === null) {
+            return undefined;
+        }
+
+        function getHeight(node) {
+            if (node === null) {
+                return - 1;
+            }
+
+            const leftHeight = getHeight(node.left);
+            const rightHeight = getHeight(node.right);
+
+            return Math.max(leftHeight, rightHeight);
+        }
+        return getHeight(node);
+    }
+
+    
 }

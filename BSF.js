@@ -77,4 +77,78 @@ class Tree {
         }
 
     }
+
+    delete(value) {
+        this.root = this.deleteNode(this.root, value);
+    }
+
+    findMin(node) {
+        while (node.left != null) {
+            node = node.left;
+        }
+
+        return node;
+    }
+
+    deleteNode(node, value) {
+        if (node === null) {
+            return null;
+        }
+
+        if (value < node.left) {
+            node.left = this.deleteNode(node.left, value);
+            return node;
+        }
+
+        if (value > node.right) {
+            node.right = this.deleteNode(node.right, value)
+            return node;
+        }
+
+        if (node.left === null && node.right === null) {
+            return null;
+        }
+
+        if (node.left === null) {
+            return node.right;
+        }
+
+        if (node.right === null) {
+            return node.left;
+        }
+
+        let successor = this.findMin(node);
+
+        node.data = successor.data;
+
+        node.right = this.deleteNode(node.right, successor.data);
+        
+        return nodel
+    }
+
+    levelOrderForEach(callback) {
+        if (typeof callback !== "function") {
+            throw new Error("A callback function is required");
+        }
+
+        if (this.root === null) {
+            return;
+        }
+
+        const queue = [this.root];
+
+        while (queue.length > 0) {
+            const current = queue.shift();
+
+            callback(current.data);
+
+            if (current.left !== null) {
+                queue.push(current.left);
+            }
+
+            if (current.right !== null) {
+                queue.push(current.right);
+            }
+        }
+    }
 }

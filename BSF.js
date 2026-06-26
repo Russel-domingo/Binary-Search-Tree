@@ -12,7 +12,9 @@ class Node {
 
 class Tree {
     constructor(array) {
-        this.array = this.buildTree(array);
+        const sortedArray = [...new Set(array)].sort((a, b) => a - b);
+        
+        this.root = this.buildTree(array);
     }
 
     buildTree(array) {
@@ -21,6 +23,18 @@ class Tree {
             return 0;
         }
 
-        // sort and remove duplicate
+        const middle = Math.floor(array.length) / 2;
+
+        const root = new Node(sortedArray[middle]);
+
+        root.left = this.buildTree(array.splice(0, middle));
+        root.right = this.buildTree(array.splice(middle + 1));
+
+        return root;
+    }
+
+    includes(value) {
+
+    
     }
 }
